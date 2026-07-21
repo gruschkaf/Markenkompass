@@ -16,6 +16,19 @@ export interface Event {
   notes: string | null;
   member_name?: string | null;
   member_color?: string | null;
+  source?: 'local' | 'feed';
+  feed_name?: string | null;
+  feed_color?: string | null;
+}
+
+export interface CalendarFeed {
+  id: number;
+  name: string;
+  url: string;
+  color: string;
+  last_synced: string | null;
+  last_status: string | null;
+  event_count: number;
 }
 
 export type TaskStatus = 'open' | 'in_progress' | 'done';

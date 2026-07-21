@@ -14,13 +14,17 @@ api.get('/members', (_req, res) => {
 api.get('/dashboard', (_req, res) => {
   const t = today();
   const todayEvents = db.prepare(
-    `SELECT e.*, m.name AS member_name, m.color AS member_color FROM events e
+    `SELECT e.*, m.name AS member_name, m.color AS member_color, f.name AS feed_name, f.color AS feed_color
+     FROM events e
      LEFT JOIN members m ON m.id = e.member_id
+     LEFT JOIN calendar_feeds f ON f.id = e.feed_id
      WHERE e.date = ? ORDER BY e.start_time`
   ).all(t);
   const upcomingEvents = db.prepare(
-    `SELECT e.*, m.name AS member_name, m.color AS member_color FROM events e
+    `SELECT e.*, m.name AS member_name, m.color AS member_color, f.name AS feed_name, f.color AS feed_color
+     FROM events e
      LEFT JOIN members m ON m.id = e.member_id
+     LEFT JOIN calendar_feeds f ON f.id = e.feed_id
      WHERE e.date > ? ORDER BY e.date, e.start_time LIMIT 5`
   ).all(t);
   const openTasks = db.prepare(
@@ -49,8 +53,11 @@ api.get('/dashboard', (_req, res) => {
 // ---------- Kalender ----------
 api.get('/events', (req, res) => {
   const { from, to } = req.query as { from?: string; to?: string };
-  let sql = `SELECT e.*, m.name AS member_name, m.color AS member_color FROM events e
-             LEFT JOIN members m ON m.id = e.member_id`;
+  let sql = `SELECT e.*, m.name AS member_name, m.color AS member_color,
+                    f.name AS feed_name, f.color AS feed_color
+             FROM events e
+             LEFT JOIN members m ON m.id = e.member_id
+             LEFT JOIN calendar_feeds f ON f.id = e.feed_id`;
   const params: string[] = [];
   if (from && to) {
     sql += ' WHERE e.date BETWEEN ? AND ?';
@@ -70,6 +77,10 @@ api.post('/events', (req, res) => {
 });
 
 api.put('/events/:id', (req, res) => {
+  const cur = db.prepare('SELECT source FROM events WHERE id = ?').get(req.params.id) as { source?: string } | undefined;
+  if (cur?.source === 'feed') {
+    return res.status(409).json({ error: 'Termine aus abonnierten Kalendern werden im Quell-Kalender bearbeitet.' });
+  }
   const { title, date, start_time, end_time, location, member_id, notes } = req.body;
   db.prepare(
     `UPDATE events SET title=?, date=?, start_time=?, end_time=?, location=?, member_id=?, notes=? WHERE id=?`
@@ -78,6 +89,10 @@ api.put('/events/:id', (req, res) => {
 });
 
 api.delete('/events/:id', (req, res) => {
+  const cur = db.prepare('SELECT source FROM events WHERE id = ?').get(req.params.id) as { source?: string } | undefined;
+  if (cur?.source === 'feed') {
+    return res.status(409).json({ error: 'Termine aus abonnierten Kalendern können hier nicht gelöscht werden.' });
+  }
   db.prepare('DELETE FROM events WHERE id = ?').run(req.params.id);
   res.status(204).end();
 });

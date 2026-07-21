@@ -74,13 +74,36 @@ frontend/
 ## Bereiche (MVP)
 
 - **Dashboard** – Tagesübersicht, anstehende Termine, offene Aufgaben, fällige Erinnerungen, schnelle Aktionen
-- **Kalender** – Monatsansicht mit Tagesdetail; Google-Kalender-Sync ist als spätere Erweiterung vorgesehen
+- **Kalender** – Monatsansicht mit Tagesdetail und **iCal-Synchronisierung** (siehe unten)
 - **Aufgaben** – Status/Priorität/Fälligkeit/Zuständigkeit, Filter, Abhaken per Tipp
 - **Shopping** – mehrere Listen, Mengen & Einheiten, Gerichtsvorschläge (2 Erwachsene, 2 Kinder) mit „Zutaten auf die Liste"
 - **Dokumente** – Metadaten mit Kategorien (Schule, Gesundheit, Verträge, Haushalt, Finanzen) und Prüfdatum; Datei-Upload ist Platzhalter
 - **Ideen** – Sammeln und Abstimmen (dafür/neutral/dagegen) pro Familienmitglied, Statuspflege
 - **Reminder** – einmalig oder wiederkehrend (täglich/wöchentlich/monatlich); wiederkehrende springen nach dem Abhaken auf den nächsten Termin
 - **KI** – Chat mit Familien-Kontext, antwortet auf Deutsch, macht nur Vorschläge
+
+## Kalender-Synchronisierung (iCal)
+
+Der Kalender spricht das Standard-Format **iCal (.ics)** und braucht dafür keine
+Google-Anmeldung oder API-Schlüssel. Über den **„Sync"**-Button gibt es drei Wege:
+
+1. **Familienkalender abonnieren (Export):** Die App stellt unter
+   `/api/calendar/export.ics` einen abonnierbaren Feed bereit. Diese Adresse
+   in Google/Apple/Outlook als „Kalender per URL abonnieren" eintragen – neue
+   Familientermine erscheinen dann automatisch in der jeweiligen Kalender-App.
+2. **Externe Kalender abonnieren (Import als Abo):** Die geheime iCal-Adresse
+   eines Google-Kalenders (Kalender-Einstellungen → „Geheime Adresse im
+   iCal-Format") oder einer anderen Quelle eintragen. Deren Termine erscheinen
+   im Familienkalender (jeder Feed mit eigener Farbe). Wiederkehrende Termine
+   (RRULE) werden für die nächsten ~120 Tage aufgelöst. Ein Klick auf
+   „Synchronisieren" holt Aktualisierungen; abonnierte Termine sind hier
+   schreibgeschützt und werden im Quell-Kalender gepflegt.
+3. **Einmaliger Import:** Inhalt einer `.ics`-Datei einfügen – die Termine
+   werden als normale lokale Familientermine übernommen (ohne Abo).
+
+Hinweis: Der Sync ist ein Standard-iCal-Abo (Pull), keine bidirektionale
+Live-Kopplung. Eine echte Google-Kalender-OAuth-Anbindung mit Schreibzugriff
+wäre ein möglicher nächster Schritt.
 
 ## Produktion (optional)
 

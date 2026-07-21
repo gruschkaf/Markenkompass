@@ -1,8 +1,9 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, MapPin, Plus, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MapPin, Plus, Rss, Trash2 } from 'lucide-react';
 import { api, formatDate, MONTHS, todayIso } from '../api';
 import type { Event, Member } from '../types';
-import { Button, Card, EmptyState, Field, inputCls, MemberChip, Modal, PageTitle } from '../components/ui';
+import { Badge, Button, Card, EmptyState, Field, inputCls, MemberChip, Modal, PageTitle } from '../components/ui';
+import CalendarSync from '../components/CalendarSync';
 
 function monthRange(year: number, month: number) {
   const first = new Date(year, month, 1);
@@ -19,6 +20,7 @@ export default function CalendarPage() {
   const [members, setMembers] = useState<Member[]>([]);
   const [selectedDay, setSelectedDay] = useState<string>(todayIso());
   const [showForm, setShowForm] = useState(false);
+  const [showSync, setShowSync] = useState(false);
 
   const range = useMemo(() => monthRange(year, month), [year, month]);
 
@@ -48,8 +50,17 @@ export default function CalendarPage() {
     <div>
       <PageTitle
         title="Kalender"
-        subtitle="Familienkalender – Google-Kalender-Sync ist für später vorgesehen"
-        action={<Button onClick={() => setShowForm(true)}><span className="inline-flex items-center gap-1.5"><Plus className="h-4 w-4" />Termin</span></Button>}
+        subtitle="Familienkalender mit iCal-Sync für Google, Apple & Outlook"
+        action={
+          <div className="flex gap-2">
+            <Button variant="secondary" onClick={() => setShowSync(true)}>
+              <span className="inline-flex items-center gap-1.5"><Rss className="h-4 w-4" />Sync</span>
+            </Button>
+            <Button onClick={() => setShowForm(true)}>
+              <span className="inline-flex items-center gap-1.5"><Plus className="h-4 w-4" />Termin</span>
+            </Button>
+          </div>
+        }
       />
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
@@ -97,22 +108,30 @@ export default function CalendarPage() {
             {dayEvents.map((e) => (
               <li key={e.id} className="px-5 py-3">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="font-medium">{e.title}</p>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
-                      {e.start_time && <span>{e.start_time}{e.end_time ? `–${e.end_time}` : ''} Uhr</span>}
-                      {e.location && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{e.location}</span>}
-                      {e.member_name && <MemberChip name={e.member_name} color={e.member_color ?? '#888'} />}
+                  <div className="flex items-start gap-2.5">
+                    {e.source === 'feed' && (
+                      <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: e.feed_color ?? '#5B6FA8' }} />
+                    )}
+                    <div>
+                      <p className="font-medium">{e.title}</p>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
+                        {e.start_time && <span>{e.start_time}{e.end_time ? `–${e.end_time}` : ''} Uhr</span>}
+                        {e.location && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{e.location}</span>}
+                        {e.member_name && <MemberChip name={e.member_name} color={e.member_color ?? '#888'} />}
+                        {e.source === 'feed' && e.feed_name && <Badge color="sage">{e.feed_name}</Badge>}
+                      </div>
+                      {e.notes && <p className="mt-1 text-xs text-gray-500">{e.notes}</p>}
                     </div>
-                    {e.notes && <p className="mt-1 text-xs text-gray-500">{e.notes}</p>}
                   </div>
-                  <button
-                    onClick={() => api.delete(`/events/${e.id}`).then(load)}
-                    className="rounded-full p-2 text-gray-400 hover:bg-red-50 hover:text-red-600"
-                    aria-label="Termin löschen"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  {e.source !== 'feed' && (
+                    <button
+                      onClick={() => api.delete(`/events/${e.id}`).then(load)}
+                      className="rounded-full p-2 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                      aria-label="Termin löschen"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
               </li>
             ))}
@@ -128,6 +147,8 @@ export default function CalendarPage() {
           onSaved={() => { setShowForm(false); load(); }}
         />
       )}
+
+      {showSync && <CalendarSync onClose={() => setShowSync(false)} onChanged={load} />}
     </div>
   );
 }

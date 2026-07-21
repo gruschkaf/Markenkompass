@@ -105,4 +105,26 @@ CREATE TABLE IF NOT EXISTS chat_messages (
   content TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Abonnierte externe Kalender (z.B. der .ics-Feed eines Google-Kalenders).
+CREATE TABLE IF NOT EXISTS calendar_feeds (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  url TEXT NOT NULL,
+  color TEXT NOT NULL DEFAULT '#5B6FA8',
+  last_synced TEXT,
+  last_status TEXT
+);
 `);
+
+// Migration: Spalten fuer die Kalender-Herkunft ergaenzen, falls die
+// events-Tabelle aus einer aelteren Version ohne sie existiert.
+function ensureColumn(table: string, column: string, ddl: string) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+  if (!cols.some((c) => c.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${ddl}`);
+  }
+}
+ensureColumn('events', 'source', "source TEXT NOT NULL DEFAULT 'local'");
+ensureColumn('events', 'feed_id', 'feed_id INTEGER');
+ensureColumn('events', 'external_uid', 'external_uid TEXT');

@@ -6,12 +6,14 @@ import { fileURLToPath } from 'node:url';
 import { db } from './db.js';
 import { api } from './routes.js';
 import { assistant } from './assistant.js';
+import { calendar } from './calendar.js';
 
 const app = express();
 app.use(express.json());
 
 app.use('/api', api);
 app.use('/api/assistant', assistant);
+app.use('/api/calendar', calendar);
 
 // Falls das Frontend gebaut wurde (npm run build), liefert der Server es direkt aus.
 const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'frontend', 'dist');
