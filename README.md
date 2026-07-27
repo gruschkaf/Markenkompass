@@ -105,12 +105,23 @@ Hinweis: Der Sync ist ein Standard-iCal-Abo (Pull), keine bidirektionale
 Live-Kopplung. Eine echte Google-Kalender-OAuth-Anbindung mit Schreibzugriff
 wäre ein möglicher nächster Schritt.
 
-## Produktion (optional)
+## Als mobile App (PWA)
+
+Die App ist eine **Progressive Web App**: Live-URL (oder im Heimnetz die lokale
+Adresse) am Handy öffnen → Browser-Menü → **„Zum Startbildschirm hinzufügen"**.
+Sie startet dann im Vollbild mit eigenem Icon wie eine installierte App und
+funktioniert nach dem ersten Laden auch offline (App-Shell wird zwischengespeichert).
+
+## Produktion & Deployment
 
 ```bash
 npm run build                # baut das Frontend nach frontend/dist
-npm run start -w backend     # Express liefert API + gebautes Frontend auf Port 3001
+npm run start                # Express liefert API + gebautes Frontend (Port 3001)
 ```
+
+Für den Cloud-Betrieb (Railway/Fly.io/Render) liegt ein `Dockerfile` bei.
+Eine Schritt-für-Schritt-Anleitung inklusive persistentem Speicher für die
+SQLite-Datei steht in **[DEPLOY.md](./DEPLOY.md)**.
 
 ## Datenschutz
 

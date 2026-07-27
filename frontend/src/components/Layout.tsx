@@ -54,7 +54,10 @@ export default function Layout() {
       </main>
 
       {/* Bottom-Navigation (Smartphone & Tablet) */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-20 border-t border-sage-200 bg-white/95 backdrop-blur">
+      <nav
+        className="lg:hidden fixed bottom-0 inset-x-0 z-20 border-t border-sage-200 bg-white/95 backdrop-blur"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      >
         <div className="grid grid-cols-8">
           {NAV.map(({ to, label, icon: Icon }) => (
             <NavLink

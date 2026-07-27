@@ -11,3 +11,11 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </BrowserRouter>
   </React.StrictMode>
 );
+
+// PWA: Service Worker registrieren (nur in Produktion, damit die Entwicklung
+// nicht durch Caching gestört wird).
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch((err) => console.warn('SW-Registrierung fehlgeschlagen:', err));
+  });
+}

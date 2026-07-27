@@ -3,7 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const dataDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');
+// Speicherort der SQLite-Datei. Im Cloud-Betrieb auf ein persistentes Volume
+// zeigen lassen (Umgebungsvariable DATA_DIR, z.B. /data), damit Daten Deploys
+// und Neustarts überleben. Lokal landet die DB in backend/data.
+const dataDir = process.env.DATA_DIR
+  ? path.resolve(process.env.DATA_DIR)
+  : path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');
 fs.mkdirSync(dataDir, { recursive: true });
 
 export const db = new Database(path.join(dataDir, 'family.db'));
