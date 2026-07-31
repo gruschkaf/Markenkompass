@@ -6,9 +6,10 @@ Cloud-Betrieb wird nur **ein** Dienst benötigt (plus ein kleines Volume für di
 SQLite-Datei). Das mitgelieferte `Dockerfile` funktioniert bei Railway, Fly.io
 und Render gleichermaßen.
 
-> **Wichtig – Zugangsschutz:** Die App hat aktuell **kein Login**. Solange das
-> so ist, sollte die öffentliche URL nicht geteilt werden. Ein einfacher
-> Passwortschutz ist als nächster Schritt vorgesehen (siehe unten).
+> **Zugangsschutz:** Die App ist mit einem gemeinsamen **Familien-Passwort**
+> geschützt. Setze dafür die Umgebungsvariable `FAMILY_PASSWORD`. Ohne sie gilt
+> der unsichere Standardwert `familie` – für den öffentlichen Betrieb also
+> unbedingt ein eigenes Passwort vergeben.
 
 ## Variante A: Railway (empfohlen, am schnellsten)
 
@@ -18,7 +19,9 @@ und Render gleichermaßen.
 3. **Volume hinzufügen** (für die dauerhafte SQLite-Datei):
    Service → *Variables/Volumes* → **Add Volume**, Mount-Pfad `/data`.
 4. Variablen setzen (Service → *Variables*):
+   - **`FAMILY_PASSWORD=…`** – das gemeinsame Login-Passwort der Familie (Pflicht für den Live-Betrieb!).
    - `DATA_DIR=/data`  (liegt bereits als Default im Dockerfile, hier zur Sicherheit)
+   - optional `SESSION_SECRET=…` – langer Zufallswert zum Signieren der Logins.
    - optional `ANTHROPIC_API_KEY=…` für den Claude-Modus des Assistenten
    - `PORT` wird von Railway automatisch gesetzt – nichts zu tun.
 5. **Deploy**. Nach dem Build erzeugt Railway unter *Settings → Networking →
@@ -55,8 +58,8 @@ sie im Vollbild mit eigenem Icon, ohne Browser-Leiste – wie eine installierte 
 
 ## Empfohlene nächste Schritte für den echten Betrieb
 
-- **Login/Passwortschutz** ergänzen (mind. ein Familien-Passwort), bevor die
-  URL öffentlich erreichbar ist.
+- **`FAMILY_PASSWORD` setzen** (der Passwortschutz ist eingebaut, greift aber nur
+  mit einem gesetzten, eigenen Passwort richtig).
 - Beim ersten Start werden die fiktiven Demo-Daten („Familie Muster") geladen.
   Diese lassen sich in der App löschen; alternativ einen Modus ohne Seed
   ergänzen, sobald echte Daten eingepflegt werden.

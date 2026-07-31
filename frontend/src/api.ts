@@ -1,8 +1,14 @@
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`/api${path}`, {
     headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
     ...options,
   });
+  if (res.status === 401) {
+    // Session abgelaufen oder nicht angemeldet: AuthGate zurück auf Login schalten.
+    window.dispatchEvent(new Event('flos-unauthorized'));
+    throw new Error('Nicht angemeldet');
+  }
   if (!res.ok) {
     const body = await res.text();
     throw new Error(`API-Fehler ${res.status}: ${body}`);

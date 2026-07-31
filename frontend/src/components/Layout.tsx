@@ -1,8 +1,13 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import {
   LayoutDashboard, CalendarDays, CheckSquare, ShoppingCart,
-  FolderOpen, Lightbulb, Bell, Sparkles,
+  FolderOpen, Lightbulb, Bell, Sparkles, LogOut,
 } from 'lucide-react';
+import { api } from '../api';
+
+function logout() {
+  api.post('/auth/logout').finally(() => window.location.reload());
+}
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -41,14 +46,29 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
-        <p className="px-6 py-4 text-xs text-sage-200">
+        <button
+          onClick={logout}
+          className="mx-3 mb-2 flex items-center gap-3 rounded-xl px-4 py-3 text-[15px] text-sage-100 transition-colors hover:bg-sage-700"
+        >
+          <LogOut className="h-5 w-5 shrink-0" />
+          Abmelden
+        </button>
+        <p className="px-6 pb-4 text-xs text-sage-200">
           Der Assistent erinnert und schlägt vor – entschieden wird in der Familie.
         </p>
       </aside>
 
+      {/* Mobile Kopfleiste mit Abmelden */}
+      <header className="lg:hidden sticky top-0 z-20 flex items-center justify-between border-b border-sage-200 bg-white/95 px-4 py-3 backdrop-blur">
+        <span className="font-semibold tracking-tight">Family Life OS</span>
+        <button onClick={logout} className="rounded-full p-2 text-gray-500 hover:bg-gray-100" aria-label="Abmelden">
+          <LogOut className="h-5 w-5" />
+        </button>
+      </header>
+
       {/* Inhalt */}
       <main className="lg:pl-60 pb-24 lg:pb-8">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-6">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-4 lg:pt-6">
           <Outlet />
         </div>
       </main>

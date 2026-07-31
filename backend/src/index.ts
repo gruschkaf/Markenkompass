@@ -7,10 +7,15 @@ import { db } from './db.js';
 import { api } from './routes.js';
 import { assistant } from './assistant.js';
 import { calendar } from './calendar.js';
+import { authRouter, apiGuard } from './auth.js';
 
 const app = express();
+app.set('trust proxy', 1); // hinter Railway/Fly-Proxy: korrekte HTTPS-Erkennung für Secure-Cookies
 app.use(express.json());
 
+// Login/Logout offen; alle übrigen /api-Routen hinter dem Guard.
+app.use('/api/auth', authRouter);
+app.use('/api', apiGuard);
 app.use('/api', api);
 app.use('/api/assistant', assistant);
 app.use('/api/calendar', calendar);

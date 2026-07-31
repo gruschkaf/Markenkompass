@@ -11,12 +11,18 @@ export default function CalendarSync({ onClose, onChanged }: { onClose: () => vo
   const [copied, setCopied] = useState(false);
   const [syncing, setSyncing] = useState<number | null>(null);
   const [msg, setMsg] = useState<string>('');
+  const [exportToken, setExportToken] = useState<string>('');
 
-  const exportUrl = `${window.location.origin}/api/calendar/export.ics`;
+  // Das Token erlaubt externen Kalender-Apps den Zugriff auf den Export trotz Login.
+  const tokenParam = exportToken ? `?token=${encodeURIComponent(exportToken)}` : '';
+  const exportUrl = `${window.location.origin}/api/calendar/export.ics${tokenParam}`;
   const webcalUrl = exportUrl.replace(/^https?:\/\//, 'webcal://');
 
   const loadFeeds = () => api.get<CalendarFeed[]>('/calendar/feeds').then(setFeeds).catch(console.error);
-  useEffect(() => { loadFeeds(); }, []);
+  useEffect(() => {
+    loadFeeds();
+    api.get<{ exportToken: string | null }>('/auth/me').then((r) => setExportToken(r.exportToken ?? '')).catch(() => {});
+  }, []);
 
   const copy = () => {
     navigator.clipboard?.writeText(exportUrl).then(() => {
